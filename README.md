@@ -18,6 +18,8 @@ Open [`reports/dashboard.html`](reports/dashboard.html) in a browser for the int
   hosting, currency and overhead take more than that away.
 - **Net retention hides a leak.** NRR is up to 103.9%, while small customers in Sweden leave:
   gross retention there fell from 96.4% to 90.1% in eleven months.
+  In euros the group looks fine (GRR 93.3%, churn slightly better than plan); the loss shows in the
+  number of customers, 13.4% in a year against 11.0% in December.
 - **Hire or retain?** Two more sales reps cost 345k of EBITDA in 2027 and add 188k of ARR by the end
   of the year. The same money on existing customers gets there if it cuts churn by about 9%.
 

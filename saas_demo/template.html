@@ -26,6 +26,7 @@ svg text.v{fill:var(--ink);font-variant-numeric:tabular-nums}
 .hit{fill:transparent;outline:none}.hit:focus-visible{stroke:var(--ink);stroke-width:1.5}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:13px;color:var(--ink2)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--ink2)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
 th,td{padding:6px 12px 6px 0;text-align:right;border-bottom:1px solid var(--grid)}
@@ -76,12 +77,13 @@ for(const[n,v,s]of[['ARR',F['ARR now'],`plan ${F['ARR plan']}`],['Net retention'
 {const f=D.flows,c=card('ARR bridge: where the growth comes from','EUR at constant currency, January to November 2026',1);
  waterfall(c,[['ARR January',D.opening,1],['New customers',f.new],['Expansion and price',f.expansion],['Contraction',f.contraction],['Churn',f.churn],['ARR November',D.closing,1]])}
 {const g=D.retention.filter(r=>r.segment=='All'),homes=['Group','DE','AT','UK','SE'];
- for(const[key,title,sub]of[['nrr','Net retention looks healthy','Share of ARR of 12 months ago that the same customers pay today'],['grr','Gross retention shows the leak in Sweden','The same, without any growth above the old level']]){
+ for(const[key,title,sub]of[['nrr','Net retention looks healthy','Share of ARR of 12 months ago that the same customers pay today'],['grr','Gross retention: the group is stable, Sweden is not','The same, without any growth above the old level']]){
  const c=card(title,sub),W=500,H=230,L=40,R=70,B=24,s=el(c,'svg',{viewBox:`0 0 ${W} ${H}`}),ser=[['Group','--tot'],['DE','--s1'],['SE','--s2']].map(([h,col])=>[h,col,g.filter(r=>r.home==h)]),v=ser.flatMap(r=>r[2].map(q=>q[key])),lo=Math.floor(Math.min(...v)*50)/50,hi=Math.ceil(Math.max(...v)*50)/50,n=ser[0][2].length,x=i=>L+i/(n-1)*(W-L-R),y=q=>8+(hi-q)/(hi-lo)*(H-B-8);
  for(let q=lo;q<=hi+1e-9;q+=.04){el(s,'line',{x1:L,x2:W-R,y1:y(q),y2:y(q),stroke:'var(--grid)'});el(s,'text',{x:L-6,y:y(q)+4,'text-anchor':'end'},Math.round(q*100)+'%')}
  const ends=ser.map(([h,col,r])=>({h,col,r,e:y(r[n-1][key])})).sort((a,b)=>a.e-b.e);ends.forEach((o,i)=>{o.l=i?Math.max(o.e,ends[i-1].l+15):o.e});
  for(const o of ends){el(s,'polyline',{points:o.r.map((q,i)=>x(i)+','+y(q[key])).join(' '),fill:'none',stroke:`var(${o.col})`,'stroke-width':2,'stroke-linejoin':'round'});el(s,'circle',{cx:x(n-1),cy:o.e,r:4,fill:`var(${o.col})`,stroke:'var(--surface)','stroke-width':2});el(s,'text',{x:x(n-1)+9,y:o.l+4,class:'v'},`${o.h} ${(o.r[n-1][key]*100).toFixed(1)}`)}
- ser[0][2].forEach((q,i)=>{if(i%6==0)el(s,'text',{x:x(i),y:H-6,'text-anchor':'middle'},q.month.slice(0,7));hover(el(s,'rect',{x:x(i)-(W-L-R)/n/2,y:0,width:(W-L-R)/n,height:H-B,class:'hit'}),q.month.slice(0,7)+': '+ser.map(r=>r[0]+' '+P(r[2][i][key])).join(', '))})}
+ ser[0][2].forEach((q,i)=>{if(i%6==0)el(s,'text',{x:x(i),y:H-6,'text-anchor':'middle'},q.month.slice(0,7));hover(el(s,'rect',{x:x(i)-(W-L-R)/n/2,y:0,width:(W-L-R)/n,height:H-B,class:'hit'}),q.month.slice(0,7)+': '+ser.map(r=>r[0]+' '+P(r[2][i][key])).join(', '))})
+ const t=document.createElement('details'),u=document.createElement('summary');u.textContent='Table';t.append(u);c.append(t);table(t,['Month',...ser.map(r=>r[0])],ser[0][2].map((q,i)=>[q.month.slice(0,7),...ser.map(r=>P(r[2][i][key]))]))}
  const last=homes.map(h=>g.filter(r=>r.home==h).at(-1)),c=card('Retention and acquisition by entity','Customers are assigned to the entity where they paid most 12 months ago');
  table(c,['','NRR','GRR','Logo churn','CAC payback'],last.map(r=>[r.home,P(r.nrr),P(r.grr),P(r.logo_churn),Math.round(D.cac[r.home].new_margin)+' mo.']))}
 {const c=card('One question, three answers: CAC payback','Same spend and same customers, three definitions in common use');

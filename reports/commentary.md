@@ -11,7 +11,8 @@ sales and marketing 136k.
 
 **Net retention hides a leak.** NRR rose to 103.9%, but the group now loses 13.4% of its customers
 in a year, up from 11.0% in December. In Sweden gross retention fell from 96.4% to 90.1%, and to
-62.5% among small customers.
+62.5% among small customers. In euros this is still small: group gross retention is 93.3%, and churn and contraction together
+add 84k to EBITDA against plan.
 
 **Decision needed.** Two more sales reps in Germany cost 345k of EBITDA in 2027 and add 188k of ARR
 by December. The same money on existing customers reaches the same ARR if it cuts churn by about 9%.
