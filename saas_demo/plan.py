@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
+from itertools import product
 
 from .metrics import rows
 
@@ -85,13 +86,13 @@ def ramp(k: int) -> float:
     return 0.0 if k < 3 else 0.5 if k < 6 else 1.0
 
 
-def forecast(con, *, churn=1.0, productivity=1.0, price=0.0, fx=1.0, hires=2, hosting=0.0, success_spend=0.0) -> dict:
+def forecast(con, *, history=None, churn=1.0, productivity=1.0, price=0.0, fx=1.0, hires=2, hosting=0.0, success_spend=0.0) -> dict:
     """December 2026 to December 2027 from the run rate of the last closed months.
 
     churn and productivity are factors, price is a change of the January uplift in points,
     hires join Germany in January 2027, success_spend is extra yearly spend on existing customers.
     """
-    history = actual_drivers(con)
+    history = history or actual_drivers(con)
     out = {"arr": 0.0, "revenue": 0.0, "ebitda": 0.0}
     for e, ds in history.items():
         year, half, quarter = ds[-12:], ds[-6:], ds[-3:]
@@ -133,6 +134,9 @@ SCENARIOS = {
     "Retention first: same money on existing customers": {"hires": 0, "success_spend": HIRE_COST, "churn": 0.8},
     "Downside: churn +25%, new business -15%": {"churn": 1.25, "productivity": 0.85},
 }
+# Values the what-if panel of the dashboard offers. Each combination is calculated here, not in the browser.
+WHAT_IF = {"hires": [0, 1, 2, 3, 4], "churn": [c / 100 for c in range(-30, 31, 5)],
+           "price": [-0.02, -0.01, 0.0, 0.01, 0.02], "productivity": [-0.30, -0.15, 0.0, 0.15, 0.30]}
 SENSITIVITIES = [
     ("Churn rate 10% lower / higher", {"churn": 0.9}, {"churn": 1.1}),
     ("New business per rep 10% higher / lower", {"productivity": 1.1}, {"productivity": 0.9}),
@@ -144,6 +148,17 @@ SENSITIVITIES = [
 
 def scenarios(con) -> list[dict]:
     return [{"scenario": name, **forecast(con, **kw)} for name, kw in SCENARIOS.items()]
+
+
+def what_if(con) -> dict:
+    """Exit ARR and EBITDA 2027 for every combination of WHAT_IF, last key changing fastest."""
+    history = actual_drivers(con)
+    arr, ebitda = [], []
+    for hires, churn, price, productivity in product(*WHAT_IF.values()):
+        r = forecast(con, history=history, hires=hires, churn=1 + churn, price=price, productivity=1 + productivity)
+        arr.append(round(r["arr"]))
+        ebitda.append(round(r["ebitda"]))
+    return {"axes": WHAT_IF, "spend": HIRE_COST, "arr": arr, "ebitda": ebitda}
 
 
 def sensitivities(con) -> list[dict]:

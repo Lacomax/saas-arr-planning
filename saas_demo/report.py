@@ -48,6 +48,7 @@ def collect(con) -> dict:
         "retention": r["retention"], "ret": ret, "entity_churn": r["naive_entity_churn"],
         "tie_out": max(abs(x["difference"]) for x in r["revenue_tie_out"]),
         "scenarios": plan.scenarios(con), "sensitivities": plan.sensitivities(con),
+        "what_if": plan.what_if(con), "tie_out_months": len(r["revenue_tie_out"]),
         "break_even": break_even_churn(con), "arr_bridge": r["arr_bridge"],
     }
 
@@ -59,7 +60,12 @@ def facts(d: dict) -> dict[str, str]:
     se, se0 = d["ret"][now, "SE", "All"], d["ret"][then, "SE", "All"]
     b, s = d["bridge"], {x["scenario"].split(":")[0]: x for x in d["scenarios"]}
     uk = next(x for x in d["entity_churn"] if x["entity"] == "UK")
+    lost = lambda month, home, seg: round(d["ret"][month, home, seg]["customers"] * d["ret"][month, home, seg]["logo_churn"])
     out = {
+        "Lost customers": f"{lost(now, 'Group', 'All')}", "Lost customers December": f"{lost(then, 'Group', 'All')}",
+        "Lost small customers": f"{lost(now, 'Group', 'Small')}",
+        "Lost small customers Sweden": f"{lost(now, 'SE', 'Small')}",
+        "Lost small customers Sweden December": f"{lost(then, 'SE', 'Small')}",
         "ARR now": m(d["closing"]), "ARR January": m(d["opening"]), "ARR plan": m(b["plan"]["arr"]),
         "ARR against plan": k(d["closing"] - b["plan"]["arr"]), "ARR growth, 12 months": pct(d["growth"]),
         "NRR": pct(g["nrr"]), "NRR December": pct(g0["nrr"]), "GRR": pct(g["grr"]), "GRR December": pct(g0["grr"]),
@@ -110,7 +116,7 @@ def export(d: dict, folder: Path = ROOT / "reports") -> None:
     f = facts(d)
     (folder / "facts.json").write_text(json.dumps(f, indent=2) + "\n", encoding="utf-8")
     page = {a: d[a] for a in ("as_of", "opening", "closing", "flows", "growth", "margin", "bridge", "cac", "entity_churn",
-                              "scenarios", "sensitivities")}
+                              "scenarios", "sensitivities", "what_if", "tie_out", "tie_out_months")}
     page["facts"] = f
     page["retention"] = [x for x in d["retention"] if x["segment"] == "All" or str(x["month"]) == d["as_of"]]
     data = json.dumps(page, default=str).replace("<", "\\u003c")

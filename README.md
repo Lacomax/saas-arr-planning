@@ -16,7 +16,8 @@ Open [`reports/dashboard.html`](reports/dashboard.html) in a browser for the int
 
 - **ARR is 777k EUR above plan and EBITDA 848k below it.** Price and expansion carry the topline;
   hosting, currency and overhead take more than that away.
-- **Net retention hides a leak.** NRR is up to 103.9%, while small customers in Sweden leave:
+- **Net retention hides a leak.** NRR is up to 103.9%, while small customers in Sweden leave (35 in
+  twelve months, 12 in the year to December):
   gross retention there fell from 96.4% to 90.1% in eleven months.
   In euros the group looks fine (GRR 93.3%, churn slightly better than plan); the loss shows in the
   number of customers, 13.4% in a year against 11.0% in December.
@@ -65,6 +66,8 @@ cost rate and spend lines. They roll ARR forward, ARR gives revenue, revenue and
 - **Forecast 2027:** new business from sales reps with a ramp of six months, churn at the rate of the
   last six months.
 - **Scenarios and sensitivities** change the drivers and run the same model again.
+- **What-if panel** in the dashboard: hires, churn, price and sales productivity. Every combination is
+  calculated by this model beforehand, so the page contains no second version of the logic.
 
 ## AI commentary with a check
 

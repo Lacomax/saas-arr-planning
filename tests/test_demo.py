@@ -90,6 +90,24 @@ def test_sensitivities_point_the_right_way(con):
         assert r["ebitda_up"] > 0 > r["ebitda_down"]
 
 
+def test_what_if_panel_gives_the_same_result_as_the_scenarios(con):
+    w = plan.what_if(con)
+    axes = list(w["axes"].values())
+
+    def pick(*values):
+        i = 0
+        for axis, v in zip(axes, values):
+            i = i * len(axis) + axis.index(v)
+        return w["arr"][i], w["ebitda"][i]
+
+    s = {x["scenario"].split(":")[0]: x for x in plan.scenarios(con)}
+    for name, values, spend in [("Base", (2, 0, 0, 0), 0), ("No hires", (0, 0, 0, 0), 0),
+                                ("Retention first", (0, -0.2, 0, 0), w["spend"]), ("Downside", (2, 0.25, 0, -0.15), 0)]:
+        arr, ebitda = pick(*values)
+        assert arr == pytest.approx(s[name]["arr"], abs=1)
+        assert ebitda - spend == pytest.approx(s[name]["ebitda"], abs=1)
+
+
 def test_commentary_check_catches_an_invented_figure():
     allowed = {"ARR": "35.3M", "NRR": "103.9%"}
     assert report.check_commentary("ARR is 35.3M in 2026, NRR 103.9%", allowed) == []
