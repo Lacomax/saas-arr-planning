@@ -1,0 +1,5 @@
+scenario,arr,revenue,ebitda
+Base: two more sales reps in Germany,40280907.8332,40078756.5633,10465750.1304
+No hires,40093370.3225,40017880.32,10810756.6911
+Retention first: same money on existing customers,40496092.5904,40228429.9601,10594070.3543
+"Downside: churn +25%, new business -15%",39267466.4497,39547394.5344,10055448.7144
